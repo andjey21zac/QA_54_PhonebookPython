@@ -1,9 +1,16 @@
 import pytest
 from selenium import webdriver
 
+from page.add_contact_page import ContactPage
+from page.contacts_page import ContactsPage
 from page.login_page import LoginPage
+from tests.test_edit_contact import create_contact
 from tests.test_login import VALID_EMAIL
 from tests.test_registration import VALID_PASSWORD
+import logging
+from selenium import webdriver
+import pytest
+from utils.logger_config import configure_logger
 
 
 @pytest.fixture
@@ -17,6 +24,8 @@ def driver():
 
     driver.quit()
 
+configure_logger()
+logger = logging.getLogger(__name__)
 
 @pytest.fixture
 def authenticated(driver):
@@ -27,5 +36,19 @@ def authenticated(driver):
     login_page.click_on_login_button()
 
     return driver
+
+@pytest.fixture
+def ensure_min_contacts(authenticated):
+    contacts_page = ContactsPage(authenticated)
+    contact_page = ContactPage(authenticated)
+
+    contacts_page.open_contacts_list()
+    while contacts_page.get_contact_cards_number() < 1:
+        contact_page.create_contact_steps(create_contact())
+        contacts_page.open_contacts_list()
+    return authenticated
+
+
+
 
 

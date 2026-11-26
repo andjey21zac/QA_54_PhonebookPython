@@ -1,5 +1,11 @@
 from page.registration_page import  RegistrationPage
-VALID_EMAIL = "andrey.zats5032@gmail.com"
+from models.user import User
+import logging
+
+logging = logging.getLogger(__name__)
+
+
+VALID_EMAIL = "andjey.zac1@gmail.com"
 VALID_PASSWORD = "Andrey12345$"
 INVALID_EMAIL = "andjey.zacgmail.com"
 INVALID_PASSWORD="Andrey12345"

@@ -13,8 +13,8 @@ def test_remove_contact(authenticated):
 
     assert count_after == count_before -1
 
-def test_remove_all_contacts(authenticated):
-    contacts_page = ContactsPage(authenticated)
+def test_remove_all_contacts(ensure_min_contacts):
+    contacts_page = ContactsPage(ensure_min_contacts)
 
     contacts_page.open_contacts_list()
     contacts_page.remove_all_contacts()

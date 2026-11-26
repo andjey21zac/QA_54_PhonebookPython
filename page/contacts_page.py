@@ -1,10 +1,12 @@
 import time
-
+import logging
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC, expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
 from page.base_page import BasePage
+
+logger = logging.getLogger(__name__)
 
 
 class ContactsPage(BasePage):
@@ -76,6 +78,7 @@ class ContactsPage(BasePage):
 
     def remove_current_contact(self):
         self.click(self.BUTTON_REMOVE)
+        card = self.driver.find_elements(*self.CONTACTS_CARDS)
         time.sleep(1)
 
     def open_first_contact(self):
@@ -84,6 +87,7 @@ class ContactsPage(BasePage):
         first_card.click()
 
     def remove_all_contacts(self):
+        logger.info(f"Removing all contacts")
         while self.get_contact_cards_number()>0:
             self.open_first_contact()
             self.remove_current_contact()
