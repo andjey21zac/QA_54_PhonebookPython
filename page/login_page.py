@@ -16,6 +16,7 @@ class LoginPage(BasePage):
     EMAIL_INPUT = (By.CSS_SELECTOR, "input[name='email']")
     PASSWORD_INPUT = (By.CSS_SELECTOR, "input[name='password']")
     BUTTON_LOGIN = (By.CSS_SELECTOR,"button[name='login']")
+    #BUTTON_LOGIN = (By.CSS_SELECTOR, "button[name='ogin']")
     SIGN_OUT_BUTTON = (By.XPATH,"//*[text()='Sign Out']")
 
     #def __init__(self,driver):
@@ -43,12 +44,12 @@ class LoginPage(BasePage):
     #def is_sign_out_displayed(self):
         #return self.driver.find_element(*self.SIGN_OUT_BUTTON).is_displayed()
 
-    # def is_sign_out_displayed(self):
-    #     try:
-    #         WebDriverWait(self.driver,timeout=20).until(expected_conditions.visibility_of_element_located(self.SIGN_OUT_BUTTON))
-    #         return True
-    #     except TimeoutException:
-    #         return False
+    def is_sign_out_displayed(self):
+        try:
+            WebDriverWait(self.driver,timeout=20).until(expected_conditions.visibility_of_element_located(self.SIGN_OUT_BUTTON))
+            return True
+        except TimeoutException:
+            return False
     #
     #
     # def get_alert_text(self):

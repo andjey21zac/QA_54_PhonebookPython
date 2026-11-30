@@ -1,5 +1,11 @@
+import re
+from datetime import datetime
+from pathlib import Path
+from turtledemo.clock import setup
+
 import pytest
 from selenium import webdriver
+from selenium.webdriver.support.event_firing_webdriver import EventFiringWebDriver
 
 from page.add_contact_page import ContactPage
 from page.contacts_page import ContactsPage
@@ -11,21 +17,55 @@ import logging
 from selenium import webdriver
 import pytest
 from utils.logger_config import configure_logger
+from utils.selenium_listener import EventSeleniumListener
 
-
-@pytest.fixture
-def driver():
-    driver = webdriver.Chrome()
-    driver.implicitly_wait(20)
-    driver.maximize_window()
-    driver.get("https://telranedu.pages.dev.")
-
-    yield driver
-
-    driver.quit()
 
 configure_logger()
 logger = logging.getLogger(__name__)
+SCREENSHOTS_DIR = Path(__file__).parent / "screenshot"
+
+@pytest.fixture
+def driver():
+    logger.info("Start browser")
+    driver = webdriver.Chrome()
+    driver.implicitly_wait(3)
+    driver.maximize_window()
+    driver.get("https://telranedu.pages.dev")
+
+    yield EventFiringWebDriver(driver,EventSeleniumListener())
+    logger.info("End browser")
+
+    driver.quit()
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item,call):
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item,"report_"+report.when,report)
+
+@pytest.fixture(autouse=True)
+def save_screenshot(request, driver,):
+    yield
+
+
+    setup_report = getattr(request.node,"report_setup")
+    call_report = getattr(request.node,"report_call")
+    failed = (setup_report and setup_report.failed) or (call_report and call_report.failed)
+
+    if not failed:
+        return
+
+    SCREENSHOTS_DIR.mkdir(exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    safe_test_name = re.sub(r'[<>:"/\\|?*]', "_", request.node.name)
+    filename = f"{safe_test_name}_{timestamp}.png"
+    screenshot_path = SCREENSHOTS_DIR / filename
+    logger.error("Test failed: %s", request.node.nodeid)
+    if driver.save_screenshot(str(screenshot_path)):
+        logger.info("Screenshot saved: %s", screenshot_path)
+
+
+
 
 @pytest.fixture
 def authenticated(driver):
@@ -47,6 +87,21 @@ def ensure_min_contacts(authenticated):
         contact_page.create_contact_steps(create_contact())
         contacts_page.open_contacts_list()
     return authenticated
+
+@pytest.fixture
+def ensure_min_contacts(authenticated):
+    contacts_page = ContactsPage(authenticated)
+    contact_page = ContactPage(authenticated)
+    contacts_page.open_contacts_list()
+    count = contacts_page.get_contact_cards_number()
+    if count < 1:
+        logger.warning(f"Contact list has {count} contacts (<1), creating new contact")
+    while contacts_page.get_contact_cards_number()<1:
+        contact_page.create_contact_steps(create_contact())
+        contacts_page.open_contacts_list()
+    return authenticated
+
+
 
 
 

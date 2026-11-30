@@ -1,4 +1,5 @@
 from page.login_page import LoginPage
+import logging
 
 VALID_EMAIL = "andjey.zac@gmail.com"
 VALID_PASSWORD = "Andrey12345$"
