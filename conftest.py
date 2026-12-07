@@ -1,8 +1,10 @@
 import re
 from datetime import datetime
 from pathlib import Path
+from random import choice
 from turtledemo.clock import setup
 
+import allure
 import pytest
 from selenium import webdriver
 from selenium.webdriver.support.event_firing_webdriver import EventFiringWebDriver
@@ -24,9 +26,38 @@ configure_logger()
 logger = logging.getLogger(__name__)
 SCREENSHOTS_DIR = Path(__file__).parent / "screenshot"
 
+def pytest_addoption(parser):
+    parser.addoption(
+    "--browser",
+    action = "store",
+    default = "chrome",
+    choice = ["chrome","firefox","edge"],
+    help = "browser to run tests on Chrome or Firefox or Edge"
+    )
+    parser.addoption(
+        "--headless",
+        action="store_true",
+        help="run browser in headless mode"
+    )
 @pytest.fixture
-def driver():
+def driver(request):
+    browser_name = request.config.getoption("--browser").lower()
+    headless = request.config.getoption("--headless")
+
     logger.info("Start browser")
+    if browser_name == "chrome":
+        options = webdriver.ChromeOptions()
+        if headless:
+            options.add_argument("--headless=new")
+        driver = webdriver.Chrome(options=options)
+    elif browser_name == "firefox":
+        options = webdriver.FirefoxOptions()
+        if headless:
+            options.add_argument("--headless")
+        driver = webdriver.Firefox(options=options)
+    else:
+        raise Exception(f"Browser_name:{browser_name}")
+
     driver = webdriver.Chrome()
     driver.implicitly_wait(3)
     driver.maximize_window()
@@ -61,8 +92,14 @@ def save_screenshot(request, driver,):
     filename = f"{safe_test_name}_{timestamp}.png"
     screenshot_path = SCREENSHOTS_DIR / filename
     logger.error("Test failed: %s", request.node.nodeid)
+
     if driver.save_screenshot(str(screenshot_path)):
         logger.info("Screenshot saved: %s", screenshot_path)
+        allure.attach.file(
+            str(screenshot_path),
+            name="screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
 
 
@@ -77,16 +114,16 @@ def authenticated(driver):
 
     return driver
 
-@pytest.fixture
-def ensure_min_contacts(authenticated):
-    contacts_page = ContactsPage(authenticated)
-    contact_page = ContactPage(authenticated)
-
-    contacts_page.open_contacts_list()
-    while contacts_page.get_contact_cards_number() < 1:
-        contact_page.create_contact_steps(create_contact())
-        contacts_page.open_contacts_list()
-    return authenticated
+# @pytest.fixture
+# def ensure_min_contacts(authenticated):
+#     contacts_page = ContactsPage(authenticated)
+#     contact_page = ContactPage(authenticated)
+#
+#     contacts_page.open_contacts_list()
+#     while contacts_page.get_contact_cards_number() < 1:
+#         contact_page.create_contact_steps(create_contact())
+#         contacts_page.open_contacts_list()
+#     return authenticated
 
 @pytest.fixture
 def ensure_min_contacts(authenticated):

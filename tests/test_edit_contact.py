@@ -1,3 +1,4 @@
+import allure
 from faker.proxy import Faker
 import  logging
 from models.contact import Contact
@@ -17,7 +18,7 @@ def create_contact():
         description=fake.sentence(nb_words=2))
 
 
-
+@allure.title("TEST edit contact form")
 def test_edit_contact_name_field(authenticated):
     contact_page = ContactPage(authenticated)
     contacts_page = ContactsPage(authenticated)
