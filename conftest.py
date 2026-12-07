@@ -31,7 +31,7 @@ def pytest_addoption(parser):
     "--browser",
     action = "store",
     default = "chrome",
-    choices = ["chrome"],
+    choice = ["chrome","firefox"],
     help = "browser to run tests on Chrome or Edge"
     )
     parser.addoption(
@@ -50,8 +50,14 @@ def driver(request):
         if headless:
             options.add_argument("--headless=new")
         driver = webdriver.Chrome(options=options)
+    elif browser_name == "firefox":
+        options = webdriver.FirefoxOptions()
+        if headless:
+            options.add_argument("--headless")
+        driver = webdriver.Firefox(options=options)
     else:
         raise Exception(f"Browser_name:{browser_name}")
+
 
     driver.implicitly_wait(3)
     driver.maximize_window()
