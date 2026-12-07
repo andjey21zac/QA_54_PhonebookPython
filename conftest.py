@@ -31,7 +31,7 @@ def pytest_addoption(parser):
     "--browser",
     action = "store",
     default = "chrome",
-    choice = ["chrome","firefox"],
+    choices = ["chrome","firefox"],
     help = "browser to run tests on Chrome or Edge"
     )
     parser.addoption(
