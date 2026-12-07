@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class LoginPage(BasePage):
-    LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/login']")
+    LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/logi']")
     EMAIL_INPUT = (By.CSS_SELECTOR, "input[name='email']")
     PASSWORD_INPUT = (By.CSS_SELECTOR, "input[name='password']")
     BUTTON_LOGIN = (By.CSS_SELECTOR,"button[name='login']")
