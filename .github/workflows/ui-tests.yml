@@ -1,3 +1,33 @@
+#name: UI Tests
+#
+#on:
+#  workflow_dispatch:
+#
+#jobs:
+#  test-chrome:
+#    runs-on:  ubuntu-latest
+#
+#    steps:
+#      - uses: actions/checkout@v4
+#
+#      - uses: actions/setup-python@v7
+#        with:
+#          python-version: "3.14"
+#
+#      - run: pip install -r requirements.txt
+#
+#      - run: pytest tests/test_login.py --browser chrome --headless --alluredir=allure-results
+#
+#      - name: Upload diagnostic (Chrome)
+#        if: always()
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: chrome-diagnostics
+#          path:
+#            logs/
+#            screenshots/
+#            allure-results/
+#          if-no-files-found: ignore
 name: UI Tests
 
 on:
@@ -5,7 +35,7 @@ on:
 
 jobs:
   test-chrome:
-    runs-on:  ubuntu-latest
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
@@ -13,7 +43,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-
       - run: pip install -r requirements.txt
 
       - run: pytest tests/test_login.py --browser chrome --headless --alluredir=allure-results
@@ -23,12 +52,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: chrome-diagnostics
-          path:
+          path: |
             logs/
             screenshots/
             allure-results/
           if-no-files-found: ignore
-
 
 
 
