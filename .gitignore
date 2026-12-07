@@ -51,8 +51,7 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
-screenshots/
-logs/
+
 
 
 # Translations
@@ -60,7 +59,7 @@ logs/
 *.pot
 
 # Django stuff:
-*.log
+
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
